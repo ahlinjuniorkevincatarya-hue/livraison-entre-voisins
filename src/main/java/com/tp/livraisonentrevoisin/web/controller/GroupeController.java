@@ -1,5 +1,6 @@
 package com.tp.livraisonentrevoisin.web.controller;
 
+import com.tp.livraisonentrevoisin.security.UtilisateurConnecte;
 import com.tp.livraisonentrevoisin.service.CommandeGroupeeService;
 import com.tp.livraisonentrevoisin.service.facade.LivraisonFacade;
 import com.tp.livraisonentrevoisin.web.dto.GroupeReponse;
@@ -7,6 +8,7 @@ import com.tp.livraisonentrevoisin.web.dto.OuvrirGroupeRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -23,18 +25,18 @@ public class GroupeController {
     // F6 - ouvrir un groupe : POST /api/groupes
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public GroupeReponse ouvrir(@Valid @RequestBody OuvrirGroupeRequest request) {
+    public GroupeReponse ouvrir(@AuthenticationPrincipal UtilisateurConnecte moi, @Valid @RequestBody OuvrirGroupeRequest request) {
         return GroupeReponse.from(facade.ouvrirGroupe(
-                request.organisateurId(),
+                moi.getId(),
                 request.agenceId(),
                 request.heureLimite(),
                 request.pointRetrait()));
     }
 
-    // F7 - les groupes ouverts du quartier : GET /api/groupes?voisinId=3
+    // F7 - les groupes ouverts du quartier : GET /api/groupes?moi.getId()=3
     @GetMapping
-    public List<GroupeReponse> listerOuverts(@RequestParam Long voisinId) {
-        return facade.listerGroupesOuverts(voisinId).stream()
+    public List<GroupeReponse> listerOuverts(@AuthenticationPrincipal UtilisateurConnecte moi) {
+        return facade.listerGroupesOuverts(moi.getId()).stream()
                 .map(GroupeReponse::from)
                 .toList();
     }
@@ -45,15 +47,15 @@ public class GroupeController {
         return GroupeReponse.from(commandeGroupeeService.trouver(groupeId));
     }
 
-    // F9 - clôturer : PATCH /api/groupes/1/cloture?voisinId=2
+    // F9 - clôturer : PATCH /api/groupes/1/cloture?moi.getId()=2
     @PatchMapping("/{groupeId}/cloture")
-    public GroupeReponse cloturer(@PathVariable Long groupeId, @RequestParam Long voisinId) {
-        return GroupeReponse.from(facade.cloturer(groupeId, voisinId));
+    public GroupeReponse cloturer(@PathVariable Long groupeId, @AuthenticationPrincipal UtilisateurConnecte moi) {
+        return GroupeReponse.from(facade.cloturer(groupeId, moi.getId()));
     }
 
-    // F10 - annuler : PATCH /api/groupes/1/annulation?voisinId=2
+    // F10 - annuler : PATCH /api/groupes/1/annulation?moi.getId()=2
     @PatchMapping("/{groupeId}/annulation")
-    public GroupeReponse annuler(@PathVariable Long groupeId, @RequestParam Long voisinId) {
-        return GroupeReponse.from(facade.annuler(groupeId, voisinId));
+    public GroupeReponse annuler(@PathVariable Long groupeId, @AuthenticationPrincipal UtilisateurConnecte moi) {
+        return GroupeReponse.from(facade.annuler(groupeId, moi.getId()));
     }
 }

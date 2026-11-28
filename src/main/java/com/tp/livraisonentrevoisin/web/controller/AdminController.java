@@ -1,5 +1,6 @@
 package com.tp.livraisonentrevoisin.web.controller;
 
+import com.tp.livraisonentrevoisin.security.UtilisateurConnecte;
 import com.tp.livraisonentrevoisin.service.AdministrationService;
 import com.tp.livraisonentrevoisin.web.dto.AgenceReponse;
 import com.tp.livraisonentrevoisin.web.dto.QuartierReponse;
@@ -8,6 +9,7 @@ import com.tp.livraisonentrevoisin.web.dto.UtilisateurReponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,37 +21,37 @@ public class AdminController {
 
     private final AdministrationService administrationService;
 
-    // adminId en paramètre : provisoire, il viendra de l'utilisateur connecté
+    // moi.getId() en paramètre : provisoire, il viendra de l'utilisateur connecté
 
     @GetMapping("/agences/a-valider")
-    public List<AgenceReponse> agencesAValider(@RequestParam Long adminId) {
-        return administrationService.listerAgencesAValider(adminId).stream().map(AgenceReponse::from).toList();
+    public List<AgenceReponse> agencesAValider(@AuthenticationPrincipal UtilisateurConnecte moi) {
+        return administrationService.listerAgencesAValider(moi.getId()).stream().map(AgenceReponse::from).toList();
     }
 
     @PatchMapping("/agences/{agenceId}/validation")
-    public AgenceReponse valider(@RequestParam Long adminId, @PathVariable Long agenceId) {
-        return AgenceReponse.from(administrationService.validerAgence(adminId, agenceId));
+    public AgenceReponse valider(@AuthenticationPrincipal UtilisateurConnecte moi, @PathVariable Long agenceId) {
+        return AgenceReponse.from(administrationService.validerAgence(moi.getId(), agenceId));
     }
 
     @PatchMapping("/utilisateurs/{id}/blocage")
-    public UtilisateurReponse bloquer(@RequestParam Long adminId, @PathVariable Long id) {
-        return UtilisateurReponse.from(administrationService.bloquer(adminId, id));
+    public UtilisateurReponse bloquer(@AuthenticationPrincipal UtilisateurConnecte moi, @PathVariable Long id) {
+        return UtilisateurReponse.from(administrationService.bloquer(moi.getId(), id));
     }
 
     @PatchMapping("/utilisateurs/{id}/deblocage")
-    public UtilisateurReponse debloquer(@RequestParam Long adminId, @PathVariable Long id) {
-        return UtilisateurReponse.from(administrationService.debloquer(adminId, id));
+    public UtilisateurReponse debloquer(@AuthenticationPrincipal UtilisateurConnecte moi, @PathVariable Long id) {
+        return UtilisateurReponse.from(administrationService.debloquer(moi.getId(), id));
     }
 
     @PostMapping("/quartiers")
     @ResponseStatus(HttpStatus.CREATED)
-    public QuartierReponse creerQuartier(@RequestParam Long adminId, @Valid @RequestBody QuartierRequest r) {
-        return QuartierReponse.from(administrationService.creerQuartier(adminId, r.nom(), r.ville()));
+    public QuartierReponse creerQuartier(@AuthenticationPrincipal UtilisateurConnecte moi, @Valid @RequestBody QuartierRequest r) {
+        return QuartierReponse.from(administrationService.creerQuartier(moi.getId(), r.nom(), r.ville()));
     }
 
     @PutMapping("/quartiers/{id}")
-    public QuartierReponse modifierQuartier(@RequestParam Long adminId, @PathVariable Long id,
+    public QuartierReponse modifierQuartier(@AuthenticationPrincipal UtilisateurConnecte moi, @PathVariable Long id,
                                             @Valid @RequestBody QuartierRequest r) {
-        return QuartierReponse.from(administrationService.modifierQuartier(adminId, id, r.nom(), r.ville()));
+        return QuartierReponse.from(administrationService.modifierQuartier(moi.getId(), id, r.nom(), r.ville()));
     }
 }
