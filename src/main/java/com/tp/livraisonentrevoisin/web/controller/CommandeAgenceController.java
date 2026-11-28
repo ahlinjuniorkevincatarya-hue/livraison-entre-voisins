@@ -6,6 +6,7 @@ import com.tp.livraisonentrevoisin.web.dto.ConfirmerCommandeRequest;
 import com.tp.livraisonentrevoisin.web.dto.GroupeReponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -14,6 +15,7 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/agences/{agenceId}/commandes")
+@PreAuthorize("#agenceId == principal.id")
 public class CommandeAgenceController {
 
     private final LivraisonFacade facade;                       // Facade de Kevin (on ne la modifie pas)

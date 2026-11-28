@@ -2,6 +2,7 @@ package com.tp.livraisonentrevoisin.service;
 
 import com.tp.livraisonentrevoisin.dao.entities.AgenceLivraison;
 import com.tp.livraisonentrevoisin.dao.entities.Quartier;
+import com.tp.livraisonentrevoisin.dao.entities.Utilisateur;
 import com.tp.livraisonentrevoisin.dao.entities.Voisin;
 import com.tp.livraisonentrevoisin.dao.repositories.AgenceRepository;
 import com.tp.livraisonentrevoisin.dao.repositories.QuartierRepository;
@@ -53,6 +54,51 @@ public class UtilisateurService {
         agence.setValide(false);
         agence.setQuartiers(new HashSet<>(quartierRepository.findAllById(quartierIds)));
         return agenceRepository.save(agence);
+    }
+
+    @Transactional(readOnly = true)
+    public Utilisateur consulterProfil(Long id) {
+        return utilisateurExistant(id);
+    }
+
+    public Utilisateur modifierProfil(Long id, String nom, String adresse, String nomAgence) {
+        Utilisateur u = utilisateurExistant(id);
+        if (nom == null || nom.isBlank()) {
+            throw new RegleMetierException("Le nom est obligatoire");
+        }
+        if (u instanceof Voisin voisin) {
+            if (adresse == null || adresse.isBlank()) {
+                throw new RegleMetierException("L'adresse est obligatoire");
+            }
+            voisin.setAdresse(adresse.trim());
+        } else if (u instanceof AgenceLivraison agence) {
+            if (nomAgence == null || nomAgence.isBlank()) {
+                throw new RegleMetierException("Le nom de l'agence est obligatoire");
+            }
+            agence.setNomAgence(nomAgence.trim());
+        }
+        u.setNom(nom.trim());
+        return utilisateurRepository.save(u);
+    }
+
+    public void changerMotDePasse(Long id, String ancien, String nouveau) {
+        Utilisateur u = utilisateurExistant(id);
+        if (!passwordEncoder.matches(ancien, u.getMotDePasse())) {
+            throw new RegleMetierException("L'ancien mot de passe est incorrect");
+        }
+        if (nouveau == null || nouveau.length() < 6) {
+            throw new RegleMetierException("Le nouveau mot de passe doit faire 6 caractères minimum");
+        }
+        if (passwordEncoder.matches(nouveau, u.getMotDePasse())) {
+            throw new RegleMetierException("Le nouveau mot de passe doit être différent de l'ancien");
+        }
+        u.setMotDePasse(passwordEncoder.encode(nouveau));
+        utilisateurRepository.save(u);
+    }
+
+    private Utilisateur utilisateurExistant(Long id) {
+        return utilisateurRepository.findById(id)
+                .orElseThrow(() -> new RegleMetierException("Utilisateur introuvable"));
     }
 
     private void verifierEmailLibre(String email){

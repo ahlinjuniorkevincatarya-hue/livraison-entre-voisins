@@ -26,7 +26,7 @@ class ParticipationServiceTest {
 
     @Test
     void ajouterNouveauProduit_creeUneLigneAvecLePrixDuProduit() {
-        LigneArticle ligne = service.ajouterArticle(1L, 2L, 3);
+        LigneArticle ligne = service.ajouterArticle(1L, 2L, 2L, 3);
         assertEquals(3, ligne.getQuantite());
         assertEquals(2.0, ligne.getPrixUnitaire());
     }
@@ -34,50 +34,50 @@ class ParticipationServiceTest {
     @Test
     void ajouterProduitDejaPresent_augmenteLaQuantite() {
         // la participation 1 a déjà 2 laits
-        LigneArticle ligne = service.ajouterArticle(1L, 1L, 3);
+        LigneArticle ligne = service.ajouterArticle(1L, 1L, 1L,3);
         assertEquals(5, ligne.getQuantite());
     }
 
     @Test
     void ajouterDansGroupeCloture_estRefuse() {
-        assertThrows(RegleMetierException.class, () -> service.ajouterArticle(3L, 1L, 1));
+        assertThrows(RegleMetierException.class, () -> service.ajouterArticle(3L, 4L, 1L, 1));
     }
 
     @Test
     void ajouterProduitDesactive_estRefuse() {
-        assertThrows(RegleMetierException.class, () -> service.ajouterArticle(1L, 6L, 1));
+        assertThrows(RegleMetierException.class, () -> service.ajouterArticle(1L, 2L, 6L, 1));
     }
 
     @Test
     void ajouterProduitAutreAgence_estRefuse() {
-        assertThrows(RegleMetierException.class, () -> service.ajouterArticle(1L, 7L, 1));
+        assertThrows(RegleMetierException.class, () -> service.ajouterArticle(1L, 2L, 7L, 1));
     }
 
     @Test
     void quantiteZero_estRefusee() {
-        assertThrows(RegleMetierException.class, () -> service.ajouterArticle(1L, 2L, 0));
+        assertThrows(RegleMetierException.class, () -> service.ajouterArticle(1L, 2L, 2L, 0));
     }
 
     @Test
     void modifierQuantite_fonctionne() {
-        LigneArticle ligne = service.modifierArticle(1L, 10);
+        LigneArticle ligne = service.modifierArticle(1L, 2L, 10);
         assertEquals(10, ligne.getQuantite());
     }
 
     @Test
     void modifierDansGroupeCloture_estRefuse() {
         // la ligne 4 appartient à la participation 3 (groupe clôturé)
-        assertThrows(RegleMetierException.class, () -> service.modifierArticle(4L, 2));
+        assertThrows(RegleMetierException.class, () -> service.modifierArticle(4L, 4L, 2));
     }
 
     @Test
     void retirerArticle_lSupprime() {
-        service.retirerArticle(1L);
+        service.retirerArticle(1L, 2L);
         assertTrue(articleRepository.findById(1L).isEmpty());
     }
 
     @Test
     void retirerDansGroupeCloture_estRefuse() {
-        assertThrows(RegleMetierException.class, () -> service.retirerArticle(4L));
+        assertThrows(RegleMetierException.class, () -> service.retirerArticle(4L, 4L));
     }
 }

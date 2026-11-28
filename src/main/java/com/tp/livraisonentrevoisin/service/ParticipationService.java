@@ -74,8 +74,10 @@ public class ParticipationService {
 
     // ---------- F8 : ajouter un article ----------
     @Transactional
-    public LigneArticle ajouterArticle(Long participationId, Long produitId, int quantite) {
+    public LigneArticle ajouterArticle(Long participationId, Long voisinId, Long produitId, int quantite) {
         Participation participation = participationExistante(participationId);
+        verifierProprietaire(participation, voisinId);
+
         Produit produit = produitRepository.findById(produitId)
                 .orElseThrow(() -> new RegleMetierException("Produit introuvable"));
 
@@ -109,10 +111,11 @@ public class ParticipationService {
 
     // ---------- F8 : modifier la quantité d'un article ----------
     @Transactional
-    public LigneArticle modifierArticle(Long ligneId, int nouvelleQuantite) {
+    public LigneArticle modifierArticle(Long ligneId, Long voisinId, int nouvelleQuantite) {
         LigneArticle ligne = articleRepository.findById(ligneId)
                 .orElseThrow(() -> new RegleMetierException("Article introuvable"));
 
+        verifierProprietaire(ligne.getParticipation(), voisinId);
         verifierGroupeModifiable(ligne.getParticipation().getCommande());
         verifierQuantite(nouvelleQuantite);
 
@@ -122,10 +125,11 @@ public class ParticipationService {
 
     // ---------- F8 : retirer un article ----------
     @Transactional
-    public void retirerArticle(Long ligneId) {
+    public void retirerArticle(Long ligneId, Long voisinId) {
         LigneArticle ligne = articleRepository.findById(ligneId)
                 .orElseThrow(() -> new RegleMetierException("Article introuvable"));
 
+        verifierProprietaire(ligne.getParticipation(), voisinId);
         verifierGroupeModifiable(ligne.getParticipation().getCommande());
 
         ligne.getParticipation().getLignes().remove(ligne);
@@ -151,5 +155,11 @@ public class ParticipationService {
     private Participation participationExistante(Long id) {
         return participationRepository.findById(id)
                 .orElseThrow(() -> new RegleMetierException("Participation introuvable"));
+    }
+
+    private void verifierProprietaire(Participation participation, Long voisinId) {
+        if (!participation.getVoisin().getId().equals(voisinId)) {
+            throw new RegleMetierException("Cette participation n'est pas la vôtre");
+        }
     }
 }

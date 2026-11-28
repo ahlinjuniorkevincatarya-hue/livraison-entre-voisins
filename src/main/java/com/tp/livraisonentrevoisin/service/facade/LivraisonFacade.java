@@ -29,7 +29,7 @@ public class LivraisonFacade {
     public CommandeGroupee ouvrirGroupe(Long organisateurId, Long agenceId,
                                         LocalDateTime heureLimite, String pointRetrait) {
         CommandeGroupee groupe = commandeGroupeeService.ouvrir(organisateurId, agenceId, heureLimite, pointRetrait);
-        participationService.rejoindre(groupe.getId(), organisateurId);   // l'organisateur participe à son groupe
+        participationService.rejoindre(groupe.getId(), organisateurId);   // l'organisateur participe à son groupe.
         return groupe;
     }
 
@@ -59,16 +59,16 @@ public class LivraisonFacade {
         return participationService.definirLieuLivraison(participationId, voisinId, lieu);
     }
 
-    public LigneArticle ajouterArticle(Long participationId, Long produitId, int quantite) {
-        return participationService.ajouterArticle(participationId, produitId, quantite);
+    public LigneArticle ajouterArticle(Long participationId, Long voisinId, Long produitId, int quantite) {
+        return participationService.ajouterArticle(participationId, voisinId, produitId, quantite);
     }
 
-    public LigneArticle modifierArticle(Long ligneId, int nouvelleQuantite) {
-        return participationService.modifierArticle(ligneId, nouvelleQuantite);
+    public LigneArticle modifierArticle(Long ligneId, Long voisinId, int nouvelleQuantite) {
+        return participationService.modifierArticle(ligneId, voisinId, nouvelleQuantite);
     }
 
-    public void retirerArticle(Long ligneId) {
-        participationService.retirerArticle(ligneId);
+    public void retirerArticle(Long ligneId, Long voisinId) {
+        participationService.retirerArticle(ligneId, voisinId);
     }
 
     @Transactional(readOnly = true)
