@@ -129,6 +129,7 @@ public class ParticipationService {
         LigneArticle ligne = articleRepository.findById(ligneId)
                 .orElseThrow(() -> new RegleMetierException("Article introuvable"));
 
+
         verifierProprietaire(ligne.getParticipation(), voisinId);
         verifierGroupeModifiable(ligne.getParticipation().getCommande());
 
